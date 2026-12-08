@@ -443,9 +443,25 @@
       <div id="tunnelRemoteBox" style="display: none; margin-bottom: 10px;">
         <a id="openTunnelRemoteLink" class="btn btn-purple" style="width: 100%;" href="#" target="_blank" rel="noopener noreferrer">외부 웹 리모컨 바로 열기</a>
       </div>
-      <div class="grid-2">
+      <div class="grid-2" style="margin-bottom: 10px;">
         <button id="copyServerBtn" class="btn btn-ghost" type="button">서버 주소 복사</button>
-        <button id="copyInviteBtn" class="btn btn-ghost" type="button">친구 초대 링크 복사</button>
+        <button id="btnTsInvite" class="btn btn-start" type="button">Tailscale 1회용 초대 발급</button>
+      </div>
+      <div id="tsInviteResultBox" style="display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35);">
+        <div style="font-size: 12px; color: #86efac; margin-bottom: 6px; font-weight: 700;">1회용 Tailscale 초대 링크 발급됨 (1명 수락 후 자동 만료)</div>
+        <div id="tsInviteUrlText" style="font-size: 12px; word-break: break-all; margin-bottom: 8px; color: #e5e7eb;"></div>
+        <button id="copyTsInviteBtn" class="btn btn-blue" style="width: 100%; min-height: 40px;" type="button">초대 링크 복사</button>
+      </div>
+      <div id="tsFallbackBox" style="display: none; margin-bottom: 10px; padding: 12px; border-radius: 12px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4);">
+        <div id="tsFallbackMsg" style="font-size: 12px; color: #fcd34d; margin-bottom: 8px; font-weight: 600;">API 키가 없거나 만료되었습니다. 아래에서 발급하거나 직접 공유하세요.</div>
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <a class="btn btn-blue" style="min-height: 42px; font-size: 13px;" href="https://login.tailscale.com/admin/settings/keys" target="_blank" rel="noopener noreferrer">API 키 발급 사이트</a>
+          <a class="btn btn-purple" style="min-height: 42px; font-size: 13px;" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">직접 1회용 링크 발급</a>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <input id="tsApiKeyInput" type="password" placeholder="tskey-api-... 붙여넣기" style="flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(0,0,0,0.4); color: var(--text); font-size: 13px;" />
+          <button id="saveTsKeyBtn" class="btn btn-start" style="min-height: 38px; padding: 8px 14px; font-size: 13px;" type="button">저장</button>
+        </div>
       </div>
       <div class="address-box">
         <span id="displayServerUrl">https://dongde.xyz:8780/</span>
@@ -526,7 +542,14 @@
         btnRemoteTunnel: document.getElementById("btnRemoteTunnel"),
         tunnelRemoteBox: document.getElementById("tunnelRemoteBox"),
         openTunnelRemoteLink: document.getElementById("openTunnelRemoteLink"),
-        copyInviteBtn: document.getElementById("copyInviteBtn"),
+        btnTsInvite: document.getElementById("btnTsInvite"),
+        tsInviteResultBox: document.getElementById("tsInviteResultBox"),
+        tsInviteUrlText: document.getElementById("tsInviteUrlText"),
+        copyTsInviteBtn: document.getElementById("copyTsInviteBtn"),
+        tsFallbackBox: document.getElementById("tsFallbackBox"),
+        tsFallbackMsg: document.getElementById("tsFallbackMsg"),
+        tsApiKeyInput: document.getElementById("tsApiKeyInput"),
+        saveTsKeyBtn: document.getElementById("saveTsKeyBtn"),
         displayServerUrl: document.getElementById("displayServerUrl"),
         refreshLogBtn: document.getElementById("refreshLogBtn"),
         logBox: document.getElementById("logBox"),
@@ -592,6 +615,7 @@
       }
 
       let activeTunnelGameUrl = "";
+      let lastTsInviteUrl = "";
       function applyEffectiveUrl(url) {
         const base = normalizeBaseUrl(url);
         els.openGameLink.href = base;
@@ -663,10 +687,34 @@
             break;
           }
         }
+        for (let i = messages.length - 1; i >= 0; i--) {
+          const t = messages[i].text;
+          const im = t.match(/TS_INVITE_URL:(https:\/\/[^\s]+)/);
+          if (im) {
+            if (lastTsInviteUrl !== im[1]) {
+              lastTsInviteUrl = im[1];
+              els.tsInviteUrlText.textContent = lastTsInviteUrl;
+              els.tsInviteResultBox.style.display = "block";
+              els.tsFallbackBox.style.display = "none";
+            }
+            break;
+          }
+          const fm = t.match(/TS_INVITE_FAIL:([^\n]+)/);
+          if (fm) {
+            els.tsInviteResultBox.style.display = "none";
+            els.tsFallbackMsg.textContent = "자동 발급 실패 (" + fm[1].trim() + "). 아래에서 API 키를 갱신하거나 직접 링크를 만드세요.";
+            els.tsFallbackBox.style.display = "block";
+            break;
+          }
+          if (/TS_KEY_SAVED/.test(t)) {
+            els.tsFallbackBox.style.display = "none";
+            break;
+          }
+        }
       }
 
       async function sendCommand(cmd, label) {
-        const buttons = [els.btnStart, els.btnStop, els.btnRestart, els.btnStatus, els.btnLogs, els.btnGameTunnel, els.btnRemoteTunnel];
+        const buttons = [els.btnStart, els.btnStop, els.btnRestart, els.btnStatus, els.btnLogs, els.btnGameTunnel, els.btnRemoteTunnel, els.btnTsInvite];
         buttons.forEach(function (b) { b.disabled = true; });
         try {
           const url = "https://ntfy.sh/" + encodeURIComponent(config.ctrlTopic);
@@ -769,8 +817,18 @@
       els.copyServerBtn.addEventListener("click", function () {
         copyText(normalizeBaseUrl(activeTunnelGameUrl || config.serverUrl), "서버 주소");
       });
-      els.copyInviteBtn.addEventListener("click", function () {
-        copyText(normalizeBaseUrl(activeTunnelGameUrl || config.serverUrl), "친구 초대 링크");
+      els.btnTsInvite.addEventListener("click", function () {
+        lastTsInviteUrl = "";
+        sendCommand("ts-invite", "Tailscale 1회용 초대 발급");
+      });
+      els.copyTsInviteBtn.addEventListener("click", function () {
+        if (lastTsInviteUrl) copyText(lastTsInviteUrl, "Tailscale 1회용 초대 링크");
+      });
+      els.saveTsKeyBtn.addEventListener("click", function () {
+        const key = (els.tsApiKeyInput.value || "").trim();
+        if (!key) { showToast("API 키를 입력하세요"); return; }
+        els.tsApiKeyInput.value = "";
+        sendCommand("ts-key:" + key, "Tailscale API 키 저장");
       });
       els.refreshLogBtn.addEventListener("click", function () {
         fetchLogs();
