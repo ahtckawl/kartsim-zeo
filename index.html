@@ -49,6 +49,77 @@
       gap: 14px;
     }
 
+    .container.locked {
+      display: none;
+    }
+
+    .lock-overlay {
+      width: 100%;
+      max-width: 400px;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lock-overlay.hidden {
+      display: none;
+    }
+
+    .lock-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .lock-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.38);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-align: center;
+      outline: none;
+    }
+
+    .pin-input:focus {
+      border-color: var(--blue);
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -61,7 +132,13 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     h1 {
@@ -81,7 +158,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-top: 12px;
     }
 
     .svc-pill {
@@ -116,7 +193,7 @@
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 11px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -206,8 +283,8 @@
       appearance: none;
       border: 0;
       border-radius: 14px;
-      padding: 15px 12px;
-      font-size: 15px;
+      padding: 14px 12px;
+      font-size: 14px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
@@ -217,7 +294,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: transform 0.08s ease, opacity 0.15s ease, filter 0.15s ease;
+      transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
     .btn:active {
@@ -278,12 +355,36 @@
       word-break: break-all;
     }
 
+    .sh-textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .sh-textarea:focus {
+      border-color: var(--blue);
+    }
+
     .log-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 6px;
     }
 
     .mini-btn {
@@ -298,6 +399,12 @@
       cursor: pointer;
     }
 
+    .mini-btn.primary {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #bfdbfe;
+    }
+
     .log-box {
       margin: 0;
       padding: 12px;
@@ -308,7 +415,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       line-height: 1.5;
-      max-height: 240px;
+      max-height: 280px;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-word;
@@ -373,14 +480,30 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <section id="lockOverlay" class="lock-overlay">
+    <h2 class="lock-title">KartSim 원격 제어 잠금</h2>
+    <p class="lock-sub">맥북 제어를 위해 6자리 PIN을 입력하세요.<br />공용 PC에서는 기억하기를 체크하지 마세요.</p>
+    <form id="unlockForm" style="display:flex;flex-direction:column;gap:12px;">
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" maxlength="16" required />
+      <label class="remember-row">
+        <input id="rememberPinChk" type="checkbox" />
+        <span>이 기기에서 PIN 기억 (내 폰/아이패드 전용)</span>
+      </label>
+      <button class="btn btn-blue full" type="submit">잠금 해제</button>
+    </form>
+  </section>
+
+  <div id="mainApp" class="container locked">
     <section class="card">
       <div class="header">
         <div>
           <h1>KartSim 멀티서버 제어</h1>
-          <p class="subtitle">아이패드 / 웹 원격 리모컨 (학교 Wi-Fi 지원)</p>
+          <p class="subtitle">PIN 보호 원격 리모컨 &amp; 터미널</p>
         </div>
-        <button id="toggleSettingsBtn" class="settings-toggle" type="button">설정</button>
+        <div class="header-actions">
+          <button id="lockBtn" class="settings-toggle" type="button">잠금</button>
+          <button id="toggleSettingsBtn" class="settings-toggle" type="button">설정</button>
+        </div>
       </div>
 
       <div class="status-bar">
@@ -404,11 +527,11 @@
         </div>
         <div class="field">
           <label for="ctrlTopicInput">제어 토픽 (ntfy)</label>
-          <input id="ctrlTopicInput" type="text" placeholder="kartsim-ctrl-8492kx" />
+          <input id="ctrlTopicInput" type="text" placeholder="kartsim-ctrl-94m2vx" />
         </div>
         <div class="field">
           <label for="logTopicInput">로그 토픽 (ntfy)</label>
-          <input id="logTopicInput" type="text" placeholder="kartsim-log-8492kx" />
+          <input id="logTopicInput" type="text" placeholder="kartsim-log-94m2vx" />
         </div>
         <div class="grid-2">
           <button id="saveSettingsBtn" class="btn btn-blue" type="button">설정 저장</button>
@@ -437,20 +560,23 @@
         <a id="openAdminLink" class="btn btn-purple" href="https://dongde.xyz:8780/multiplayer/admin" target="_blank" rel="noopener noreferrer">관리자 페이지</a>
       </div>
       <div class="grid-2" style="margin-bottom: 10px;">
-        <button id="btnGameTunnel" class="btn btn-ghost" type="button">게임 터널 열기 (학교용)</button>
-        <button id="btnRemoteTunnel" class="btn btn-ghost" type="button">리모컨 터널 열기</button>
-      </div>
-      <div id="tunnelRemoteBox" style="display: none; margin-bottom: 10px;">
-        <a id="openTunnelRemoteLink" class="btn btn-purple" style="width: 100%;" href="#" target="_blank" rel="noopener noreferrer">외부 웹 리모컨 바로 열기</a>
+        <button id="btnGameTunnel" class="btn btn-ghost" type="button">게임 터널 열기</button>
+        <button id="btnGameTunnelOff" class="btn btn-ghost" type="button">게임 터널 닫기</button>
       </div>
       <div class="grid-2" style="margin-bottom: 10px;">
+        <button id="btnRemoteTunnel" class="btn btn-ghost" type="button">리모컨 터널 열기</button>
         <button id="copyServerBtn" class="btn btn-ghost" type="button">서버 주소 복사</button>
-        <button id="btnTsInvite" class="btn btn-start" type="button">Tailscale 1회용 초대 발급</button>
+      </div>
+      <div id="tunnelRemoteBox" style="display: none; margin-bottom: 10px;">
+        <a id="openTunnelRemoteLink" class="btn btn-purple full" href="#" target="_blank" rel="noopener noreferrer">외부 웹 리모컨 바로 열기</a>
+      </div>
+      <div style="margin-bottom: 10px;">
+        <button id="btnTsInvite" class="btn btn-start full" type="button">Tailscale 1회용 초대 발급</button>
       </div>
       <div id="tsInviteResultBox" style="display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35);">
         <div style="font-size: 12px; color: #86efac; margin-bottom: 6px; font-weight: 700;">1회용 Tailscale 초대 링크 발급됨 (1명 수락 후 자동 만료)</div>
         <div id="tsInviteUrlText" style="font-size: 12px; word-break: break-all; margin-bottom: 8px; color: #e5e7eb;"></div>
-        <button id="copyTsInviteBtn" class="btn btn-blue" style="width: 100%; min-height: 40px;" type="button">초대 링크 복사</button>
+        <button id="copyTsInviteBtn" class="btn btn-blue full" style="min-height: 40px;" type="button">초대 링크 복사</button>
       </div>
       <div id="tsFallbackBox" style="display: none; margin-bottom: 10px; padding: 12px; border-radius: 12px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4);">
         <div id="tsFallbackMsg" style="font-size: 12px; color: #fcd34d; margin-bottom: 8px; font-weight: 600;">API 키가 없거나 만료되었습니다. 아래에서 발급하거나 직접 공유하세요.</div>
@@ -470,9 +596,21 @@
     </section>
 
     <section class="card">
+      <p class="section-title">원격 명령어 실행 (맥북 터미널)</p>
+      <textarea id="shInput" class="sh-textarea" rows="2" placeholder="맥북에서 실행할 명령어 붙여넣기 (예: uptime)"></textarea>
+      <div class="grid-2">
+        <button id="btnRunSh" class="btn btn-blue" type="button">명령 실행</button>
+        <button id="btnCopyLastLog" class="btn btn-ghost" type="button">최근 결과 복사</button>
+      </div>
+    </section>
+
+    <section class="card">
       <div class="log-header">
         <p class="section-title" style="margin: 0;">실시간 맥북 응답 로그</p>
-        <button id="refreshLogBtn" class="mini-btn" type="button">새로고침</button>
+        <div class="log-actions">
+          <button id="copyLogMiniBtn" class="mini-btn primary" type="button">결과 복사</button>
+          <button id="refreshLogBtn" class="mini-btn" type="button">새로고침</button>
+        </div>
       </div>
       <pre id="logBox" class="log-box">아직 수신된 로그가 없습니다. '상태 진단' 또는 '멀티서버 시작'을 눌러 보세요.</pre>
     </section>
@@ -484,10 +622,12 @@
     (function () {
       const DEFAULTS = {
         serverUrl: "https://dongde.xyz:8780/",
-        ctrlTopic: "kartsim-ctrl-8492kx",
-        logTopic: "kartsim-log-8492kx"
+        ctrlTopic: "kartsim-ctrl-94m2vx",
+        logTopic: "kartsim-log-94m2vx"
       };
-      const STORAGE_KEY = "kartsim_remote_widget_v1";
+      const STORAGE_KEY = "kartsim_remote_widget_v2";
+      const PIN_SESSION_KEY = "kartsim_remote_pin_sess";
+      const PIN_LOCAL_KEY = "kartsim_remote_pin_local";
 
       function loadConfig() {
         try {
@@ -507,15 +647,31 @@
       function saveConfig(cfg) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      function getSavedPin() {
+        try {
+          return sessionStorage.getItem(PIN_SESSION_KEY) || localStorage.getItem(PIN_LOCAL_KEY) || "";
         } catch (e) {
-          // ignore storage restrictions
+          return "";
         }
       }
 
       let config = loadConfig();
+      let activePin = getSavedPin();
       let toastTimer = null;
+      let pollTimer = null;
+      let latestLogText = "";
+      let lastAuthFailTs = 0;
 
       const els = {
+        lockOverlay: document.getElementById("lockOverlay"),
+        unlockForm: document.getElementById("unlockForm"),
+        pinInput: document.getElementById("pinInput"),
+        rememberPinChk: document.getElementById("rememberPinChk"),
+        mainApp: document.getElementById("mainApp"),
+        lockBtn: document.getElementById("lockBtn"),
         statusDot: document.getElementById("statusDot"),
         statusText: document.getElementById("statusText"),
         statusTime: document.getElementById("statusTime"),
@@ -539,6 +695,7 @@
         openAdminLink: document.getElementById("openAdminLink"),
         copyServerBtn: document.getElementById("copyServerBtn"),
         btnGameTunnel: document.getElementById("btnGameTunnel"),
+        btnGameTunnelOff: document.getElementById("btnGameTunnelOff"),
         btnRemoteTunnel: document.getElementById("btnRemoteTunnel"),
         tunnelRemoteBox: document.getElementById("tunnelRemoteBox"),
         openTunnelRemoteLink: document.getElementById("openTunnelRemoteLink"),
@@ -551,6 +708,10 @@
         tsApiKeyInput: document.getElementById("tsApiKeyInput"),
         saveTsKeyBtn: document.getElementById("saveTsKeyBtn"),
         displayServerUrl: document.getElementById("displayServerUrl"),
+        shInput: document.getElementById("shInput"),
+        btnRunSh: document.getElementById("btnRunSh"),
+        btnCopyLastLog: document.getElementById("btnCopyLastLog"),
+        copyLogMiniBtn: document.getElementById("copyLogMiniBtn"),
         refreshLogBtn: document.getElementById("refreshLogBtn"),
         logBox: document.getElementById("logBox"),
         toast: document.getElementById("toast")
@@ -562,7 +723,7 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           els.toast.classList.remove("show");
-        }, 2400);
+        }, 2600);
       }
 
       function normalizeBaseUrl(url) {
@@ -581,6 +742,10 @@
       }
 
       function copyText(text, label) {
+        if (!text) {
+          showToast("복사할 내용이 없습니다");
+          return;
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             showToast(label + " 복사됨");
@@ -599,12 +764,13 @@
           ta.style.position = "fixed";
           ta.style.opacity = "0";
           document.body.appendChild(ta);
+          ta.focus();
           ta.select();
           document.execCommand("copy");
           document.body.removeChild(ta);
           showToast(label + " 복사됨");
         } catch (e) {
-          showToast("복사 실패: 주소를 길게 눌러 복사하세요");
+          showToast("복사 실패");
         }
       }
 
@@ -629,7 +795,6 @@
       }
 
       function updateStatusFromMessages(messages) {
-        let foundDiag = false;
         for (let i = messages.length - 1; i >= 0; i--) {
           const text = messages[i].text;
           if (/\[진단\]/.test(text) || /8780=(?:true|false)/.test(text)) {
@@ -646,33 +811,35 @@
             if (p8780 && p8787) setStatusBadge("running", "멀티서버 실행 중");
             else if (!p8780 && !p8787) setStatusBadge("stopped", "서버 꺼짐");
             else setStatusBadge("pending", "일부 서비스만 실행 중");
-            foundDiag = true;
-            break;
+            return true;
           }
           if (/중지 완료/.test(text)) {
             setStatusBadge("stopped", "서버 꺼짐");
             setPill(els.pillMulti, "멀티", false);
             setPill(els.pillWeb, "웹", false);
-            foundDiag = true;
-            break;
+            return true;
           }
           if (/서버 시작:/.test(text)) {
             setStatusBadge("pending", "서버 시작 중…");
           }
         }
-        return foundDiag;
+        return false;
       }
 
       function scanTunnelUrls(messages) {
         for (let i = messages.length - 1; i >= 0; i--) {
           const t = messages[i].text;
           const gm = t.match(/게임 외부 주소:\s*(https:\/\/[^\s]+)/);
-          if (gm && !activeTunnelGameUrl) {
+          if (gm) {
             activeTunnelGameUrl = gm[1];
             applyEffectiveUrl(activeTunnelGameUrl);
             break;
           }
-          if (/게임 터널 종료됨/.test(t)) break;
+          if (/게임 터널 종료됨/.test(t)) {
+            activeTunnelGameUrl = "";
+            applyEffectiveUrl(config.serverUrl);
+            break;
+          }
         }
         for (let i = messages.length - 1; i >= 0; i--) {
           const t = messages[i].text;
@@ -714,14 +881,16 @@
       }
 
       async function sendCommand(cmd, label) {
-        const buttons = [els.btnStart, els.btnStop, els.btnRestart, els.btnStatus, els.btnLogs, els.btnGameTunnel, els.btnRemoteTunnel, els.btnTsInvite];
+        if (!activePin) {
+          lockApp();
+          return;
+        }
+        const buttons = [els.btnStart, els.btnStop, els.btnRestart, els.btnStatus, els.btnLogs, els.btnGameTunnel, els.btnGameTunnelOff, els.btnRemoteTunnel, els.btnTsInvite, els.btnRunSh];
         buttons.forEach(function (b) { b.disabled = true; });
         try {
           const url = "https://ntfy.sh/" + encodeURIComponent(config.ctrlTopic);
-          const res = await fetch(url, {
-            method: "POST",
-            body: cmd
-          });
+          const payload = activePin + ":" + cmd;
+          const res = await fetch(url, { method: "POST", body: payload });
           if (!res.ok) throw new Error("HTTP " + res.status);
           showToast(label + " 전송 완료");
           if (cmd === "start" || cmd === "restart") {
@@ -730,7 +899,7 @@
             setStatusBadge("pending", "서버 중지 명령 전송됨…");
           }
           setTimeout(fetchLogs, 1500);
-          setTimeout(fetchLogs, 4000);
+          setTimeout(fetchLogs, 3800);
           setTimeout(fetchLogs, 7000);
         } catch (err) {
           showToast("전송 실패: " + (err && err.message ? err.message : "네트워크 오류"));
@@ -740,6 +909,7 @@
       }
 
       async function fetchLogs() {
+        if (!activePin) return;
         try {
           const url = "https://ntfy.sh/" + encodeURIComponent(config.logTopic) + "/json?poll=1&since=30m";
           const res = await fetch(url, { cache: "no-store" });
@@ -751,18 +921,22 @@
             try {
               const obj = JSON.parse(line);
               if (obj && obj.event === "message" && obj.message) {
-                const d = new Date((obj.time || 0) * 1000);
+                const ts = obj.time || 0;
+                const d = new Date(ts * 1000);
                 const hh = String(d.getHours()).padStart(2, "0");
                 const mm = String(d.getMinutes()).padStart(2, "0");
                 const ss = String(d.getSeconds()).padStart(2, "0");
-                messages.push({ time: hh + ":" + mm + ":" + ss, text: obj.message });
+                messages.push({ ts: ts, time: hh + ":" + mm + ":" + ss, text: obj.message });
               }
-            } catch (e) {
-              // skip malformed line
-            }
+            } catch (e) {}
           }
           if (messages.length > 0) {
             const latest = messages[messages.length - 1];
+            latestLogText = latest.text.replace(/\n?✅ 완료 \[DONE\]\s*$/, "").trim();
+            if (/인증 실패/.test(latest.text) && latest.ts > lastAuthFailTs) {
+              lastAuthFailTs = latest.ts;
+              showToast("PIN 불일치! 우측 상단 '잠금' 눌러 다시 입력하세요");
+            }
             updateStatusFromMessages(messages);
             scanTunnelUrls(messages);
             els.statusTime.textContent = "최근 응답 " + latest.time;
@@ -775,6 +949,48 @@
           els.statusTime.textContent = "로그 조회 실패";
         }
       }
+
+      function unlockApp(pin, remember) {
+        activePin = pin;
+        try {
+          sessionStorage.setItem(PIN_SESSION_KEY, pin);
+          if (remember) localStorage.setItem(PIN_LOCAL_KEY, pin);
+          else localStorage.removeItem(PIN_LOCAL_KEY);
+        } catch (e) {}
+        els.lockOverlay.classList.add("hidden");
+        els.mainApp.classList.remove("locked");
+        syncUiFromConfig();
+        fetchLogs().then(function () {
+          sendCommand("status", "초기 상태 확인");
+        });
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(fetchLogs, 8000);
+      }
+
+      function lockApp() {
+        activePin = "";
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        try {
+          sessionStorage.removeItem(PIN_SESSION_KEY);
+          localStorage.removeItem(PIN_LOCAL_KEY);
+        } catch (e) {}
+        els.pinInput.value = "";
+        els.mainApp.classList.add("locked");
+        els.lockOverlay.classList.remove("hidden");
+        els.pinInput.focus();
+      }
+
+      els.unlockForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const pin = (els.pinInput.value || "").trim();
+        if (!pin) return;
+        unlockApp(pin, Boolean(els.rememberPinChk.checked));
+      });
+
+      els.lockBtn.addEventListener("click", function () {
+        lockApp();
+        showToast("잠금 완료");
+      });
 
       els.toggleSettingsBtn.addEventListener("click", function () {
         els.settingsPanel.classList.toggle("open");
@@ -810,10 +1026,14 @@
         activeTunnelGameUrl = "";
         sendCommand("game-on", "게임 터널 열기");
       });
+      els.btnGameTunnelOff.addEventListener("click", function () {
+        activeTunnelGameUrl = "";
+        applyEffectiveUrl(config.serverUrl);
+        sendCommand("game-off", "게임 터널 닫기");
+      });
       els.btnRemoteTunnel.addEventListener("click", function () {
         sendCommand("remote-on", "리모컨 터널 열기");
       });
-
       els.copyServerBtn.addEventListener("click", function () {
         copyText(normalizeBaseUrl(activeTunnelGameUrl || config.serverUrl), "서버 주소");
       });
@@ -830,16 +1050,31 @@
         els.tsApiKeyInput.value = "";
         sendCommand("ts-key:" + key, "Tailscale API 키 저장");
       });
+
+      els.btnRunSh.addEventListener("click", function () {
+        const cmd = (els.shInput.value || "").trim();
+        if (!cmd) { showToast("실행할 명령어를 입력하세요"); return; }
+        sendCommand("sh:" + cmd, "명령어 실행");
+        setTimeout(fetchLogs, 2500);
+        setTimeout(fetchLogs, 5500);
+        setTimeout(fetchLogs, 10000);
+      });
+      els.btnCopyLastLog.addEventListener("click", function () {
+        copyText(latestLogText, "최근 실행 결과");
+      });
+      els.copyLogMiniBtn.addEventListener("click", function () {
+        copyText(latestLogText, "최근 실행 결과");
+      });
       els.refreshLogBtn.addEventListener("click", function () {
         fetchLogs();
         showToast("로그를 새로고쳤습니다");
       });
 
-      syncUiFromConfig();
-      fetchLogs().then(function () {
-        sendCommand("status", "초기 상태 확인");
-      });
-      setInterval(fetchLogs, 8000);
+      if (activePin) {
+        unlockApp(activePin, Boolean(localStorage.getItem(PIN_LOCAL_KEY)));
+      } else {
+        els.pinInput.focus();
+      }
     })();
   </script>
 </body>
