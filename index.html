@@ -128,7 +128,6 @@
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
     }
 
-    /* Top compact bar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -141,7 +140,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 14px;
+      gap: 8px 12px;
     }
 
     h1 {
@@ -156,11 +155,11 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 11px;
+      padding: 5px 11px;
       background: rgba(0, 0, 0, 0.3);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
@@ -226,10 +225,9 @@
       background: rgba(255, 255, 255, 0.12);
     }
 
-    /* Main 2-column dashboard layout */
     .dashboard-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
       gap: 10px;
       align-items: stretch;
     }
@@ -245,7 +243,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      min-height: 220px;
+      min-height: 210px;
     }
 
     @media (max-width: 780px) {
@@ -311,8 +309,8 @@
       appearance: none;
       border: 0;
       border-radius: 11px;
-      padding: 11px 10px;
-      font-size: 13px;
+      padding: 12px 10px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
@@ -526,7 +524,6 @@
   </section>
 
   <div id="mainApp" class="container locked">
-    <!-- Top compact status header -->
     <section class="card">
       <div class="topbar">
         <div class="topbar-left">
@@ -539,6 +536,7 @@
             <div id="pillDb" class="svc-pill"><span class="dot pending" style="width:7px;height:7px;"></span><span>DB --</span></div>
             <div id="pillMulti" class="svc-pill"><span class="dot pending" style="width:7px;height:7px;"></span><span>멀티 --</span></div>
             <div id="pillWeb" class="svc-pill"><span class="dot pending" style="width:7px;height:7px;"></span><span>웹 --</span></div>
+            <div id="pillTunnel" class="svc-pill"><span class="dot pending" style="width:7px;height:7px;"></span><span>게임터널 --</span></div>
             <div id="pillRemote" class="svc-pill"><span class="dot pending" style="width:7px;height:7px;"></span><span>리모컨 --</span></div>
           </div>
         </div>
@@ -569,15 +567,12 @@
       </div>
     </section>
 
-    <!-- Main 2-column dashboard -->
     <div class="dashboard-grid">
-      <!-- Left column: Power + Access & Share -->
       <div class="col-stack">
         <section class="card">
           <p class="section-title">서버 전원 제어</p>
-          <div class="grid-3" style="margin-bottom: 8px;">
-            <button id="btnStart" class="btn btn-start" type="button">서버 시작</button>
-            <button id="btnStop" class="btn btn-stop" type="button">서버 중지</button>
+          <div class="grid-2" style="margin-bottom: 8px;">
+            <button id="btnServerToggle" class="btn btn-start" type="button">멀티서버 열기</button>
             <button id="btnRestart" class="btn btn-restart" type="button">재시작</button>
           </div>
           <div class="grid-2">
@@ -593,15 +588,10 @@
             <a id="openAdminLink" class="btn btn-purple" href="https://dongde.xyz:8780/multiplayer/admin" target="_blank" rel="noopener noreferrer">관리자</a>
             <button id="copyServerBtn" class="btn btn-ghost" type="button">주소 복사</button>
           </div>
-          <div class="grid-3" style="margin-bottom: 8px;">
-            <button id="btnGameTunnel" class="btn btn-ghost" type="button">게임 터널 열기</button>
-            <button id="btnGameTunnelOff" class="btn btn-ghost" type="button">게임 터널 닫기</button>
-            <button id="btnRemoteTunnel" class="btn btn-ghost" type="button">리모컨 터널</button>
+          <div class="grid-2">
+            <button id="btnGameTunnelToggle" class="btn btn-ghost" type="button">게임 터널 열기</button>
+            <button id="btnTsInvite" class="btn btn-start" type="button">Tailscale 1회용 초대</button>
           </div>
-          <div id="tunnelRemoteBox" style="display: none; margin-bottom: 8px;">
-            <a id="openTunnelRemoteLink" class="btn btn-purple full" href="#" target="_blank" rel="noopener noreferrer">외부 웹 리모컨 바로 열기</a>
-          </div>
-          <button id="btnTsInvite" class="btn btn-start full" type="button">Tailscale 1회용 초대 발급</button>
 
           <div id="tsInviteResultBox" style="display: none; margin-top: 8px; padding: 9px 11px; border-radius: 11px; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35);">
             <div style="font-size: 11.5px; color: #86efac; margin-bottom: 5px; font-weight: 700;">1회용 Tailscale 초대 링크 발급됨 (1명 수락 후 자동 만료)</div>
@@ -628,7 +618,6 @@
         </section>
       </div>
 
-      <!-- Right column: Remote Terminal + Live Logs -->
       <div class="col-stack">
         <section class="card">
           <p class="section-title">원격 명령어 실행 (맥북 터미널)</p>
@@ -649,7 +638,7 @@
               <button id="refreshLogBtn" class="mini-btn" type="button">새로고침</button>
             </div>
           </div>
-          <pre id="logBox" class="log-box">아직 수신된 로그가 없습니다. '상태 진단' 또는 '서버 시작'을 눌러 보세요.</pre>
+          <pre id="logBox" class="log-box">아직 수신된 로그가 없습니다. '상태 진단' 또는 '멀티서버 열기'를 눌러 보세요.</pre>
         </section>
       </div>
     </div>
@@ -703,6 +692,9 @@
       let pollTimer = null;
       let latestLogText = "";
       let lastAuthFailTs = 0;
+      let isServerRunning = false;
+      let activeTunnelGameUrl = "";
+      let lastTsInviteUrl = "";
 
       const els = {
         lockOverlay: document.getElementById("lockOverlay"),
@@ -717,6 +709,7 @@
         pillDb: document.getElementById("pillDb"),
         pillMulti: document.getElementById("pillMulti"),
         pillWeb: document.getElementById("pillWeb"),
+        pillTunnel: document.getElementById("pillTunnel"),
         pillRemote: document.getElementById("pillRemote"),
         settingsPanel: document.getElementById("settingsPanel"),
         toggleSettingsBtn: document.getElementById("toggleSettingsBtn"),
@@ -725,19 +718,14 @@
         logTopicInput: document.getElementById("logTopicInput"),
         saveSettingsBtn: document.getElementById("saveSettingsBtn"),
         resetSettingsBtn: document.getElementById("resetSettingsBtn"),
-        btnStart: document.getElementById("btnStart"),
-        btnStop: document.getElementById("btnStop"),
+        btnServerToggle: document.getElementById("btnServerToggle"),
         btnRestart: document.getElementById("btnRestart"),
         btnStatus: document.getElementById("btnStatus"),
         btnLogs: document.getElementById("btnLogs"),
         openGameLink: document.getElementById("openGameLink"),
         openAdminLink: document.getElementById("openAdminLink"),
         copyServerBtn: document.getElementById("copyServerBtn"),
-        btnGameTunnel: document.getElementById("btnGameTunnel"),
-        btnGameTunnelOff: document.getElementById("btnGameTunnelOff"),
-        btnRemoteTunnel: document.getElementById("btnRemoteTunnel"),
-        tunnelRemoteBox: document.getElementById("tunnelRemoteBox"),
-        openTunnelRemoteLink: document.getElementById("openTunnelRemoteLink"),
+        btnGameTunnelToggle: document.getElementById("btnGameTunnelToggle"),
         btnTsInvite: document.getElementById("btnTsInvite"),
         tsInviteResultBox: document.getElementById("tsInviteResultBox"),
         tsInviteUrlText: document.getElementById("tsInviteUrlText"),
@@ -771,13 +759,35 @@
       }
 
       function syncUiFromConfig() {
-        const base = normalizeBaseUrl(config.serverUrl);
-        els.serverUrlInput.value = base;
+        const base = normalizeBaseUrl(activeTunnelGameUrl || config.serverUrl);
+        els.serverUrlInput.value = normalizeBaseUrl(config.serverUrl);
         els.ctrlTopicInput.value = config.ctrlTopic;
         els.logTopicInput.value = config.logTopic;
         els.displayServerUrl.textContent = base;
         els.openGameLink.href = base;
         els.openAdminLink.href = base + "multiplayer/admin";
+      }
+
+      function setServerToggleUi(running) {
+        isServerRunning = Boolean(running);
+        if (isServerRunning) {
+          els.btnServerToggle.textContent = "멀티서버 닫기";
+          els.btnServerToggle.className = "btn btn-stop";
+        } else {
+          els.btnServerToggle.textContent = "멀티서버 열기";
+          els.btnServerToggle.className = "btn btn-start";
+        }
+      }
+
+      function setTunnelToggleUi(open) {
+        setPill(els.pillTunnel, "게임터널", Boolean(open));
+        if (open) {
+          els.btnGameTunnelToggle.textContent = "게임 터널 닫기";
+          els.btnGameTunnelToggle.className = "btn btn-stop";
+        } else {
+          els.btnGameTunnelToggle.textContent = "게임 터널 열기";
+          els.btnGameTunnelToggle.className = "btn btn-ghost";
+        }
       }
 
       function copyText(text, label) {
@@ -819,8 +829,6 @@
         if (timeStr) els.statusTime.textContent = timeStr;
       }
 
-      let activeTunnelGameUrl = "";
-      let lastTsInviteUrl = "";
       function applyEffectiveUrl(url) {
         const base = normalizeBaseUrl(url);
         els.openGameLink.href = base;
@@ -847,52 +855,59 @@
             setPill(els.pillMulti, "멀티", p8787 && p8788);
             setPill(els.pillWeb, "웹", p8780);
             setPill(els.pillRemote, "리모컨", p8781);
-            if (p8780 && p8787) setStatusBadge("running", "실행 중");
-            else if (!p8780 && !p8787) setStatusBadge("stopped", "꺼짐");
-            else setStatusBadge("pending", "일부 실행 중");
+            if (p8780 && p8787) {
+              setStatusBadge("running", "실행 중");
+              setServerToggleUi(true);
+            } else if (!p8780 && !p8787) {
+              setStatusBadge("stopped", "꺼짐");
+              setServerToggleUi(false);
+            } else {
+              setStatusBadge("pending", "일부 실행 중");
+              setServerToggleUi(true);
+            }
             return true;
           }
           if (/중지 완료/.test(text)) {
             setStatusBadge("stopped", "꺼짐");
             setPill(els.pillMulti, "멀티", false);
             setPill(els.pillWeb, "웹", false);
+            setServerToggleUi(false);
             return true;
           }
           if (/서버 시작:/.test(text)) {
             setStatusBadge("pending", "시작 중…");
+            setServerToggleUi(true);
           }
         }
         return false;
       }
 
       function scanTunnelUrls(messages) {
+        let tunnelFound = false;
         for (let i = messages.length - 1; i >= 0; i--) {
           const t = messages[i].text;
           const gm = t.match(/게임 외부 주소:\s*(https:\/\/[^\s]+)/);
           if (gm) {
             activeTunnelGameUrl = gm[1];
             applyEffectiveUrl(activeTunnelGameUrl);
+            setTunnelToggleUi(true);
+            tunnelFound = true;
             break;
           }
           if (/게임 터널 종료됨/.test(t)) {
             activeTunnelGameUrl = "";
             applyEffectiveUrl(config.serverUrl);
+            setTunnelToggleUi(false);
+            tunnelFound = true;
             break;
           }
         }
-        for (let i = messages.length - 1; i >= 0; i--) {
-          const t = messages[i].text;
-          const rm = t.match(/리모컨 외부 주소:\s*(https:\/\/[^\s]+)/);
-          if (rm) {
-            els.openTunnelRemoteLink.href = rm[1];
-            els.tunnelRemoteBox.style.display = "block";
-            break;
-          }
-          if (/리모컨 터널 종료됨/.test(t)) {
-            els.tunnelRemoteBox.style.display = "none";
-            break;
-          }
+        if (!tunnelFound) {
+          activeTunnelGameUrl = "";
+          applyEffectiveUrl(config.serverUrl);
+          setTunnelToggleUi(false);
         }
+
         for (let i = messages.length - 1; i >= 0; i--) {
           const t = messages[i].text;
           const im = t.match(/TS_INVITE_URL:(https:\/\/[^\s]+)/);
@@ -924,7 +939,7 @@
           lockApp();
           return;
         }
-        const buttons = [els.btnStart, els.btnStop, els.btnRestart, els.btnStatus, els.btnLogs, els.btnGameTunnel, els.btnGameTunnelOff, els.btnRemoteTunnel, els.btnTsInvite, els.btnRunSh];
+        const buttons = [els.btnServerToggle, els.btnRestart, els.btnStatus, els.btnLogs, els.btnGameTunnelToggle, els.btnTsInvite, els.btnRunSh];
         buttons.forEach(function (b) { b.disabled = true; });
         try {
           const url = "https://ntfy.sh/" + encodeURIComponent(config.ctrlTopic);
@@ -983,6 +998,8 @@
               return "[" + m.time + "]\n" + m.text;
             }).join("\n\n");
             els.logBox.scrollTop = els.logBox.scrollHeight;
+          } else {
+            setTunnelToggleUi(false);
           }
         } catch (err) {
           els.statusTime.textContent = "로그 조회 실패";
@@ -999,6 +1016,8 @@
         els.lockOverlay.classList.add("hidden");
         els.mainApp.classList.remove("locked");
         syncUiFromConfig();
+        setServerToggleUi(false);
+        setTunnelToggleUi(false);
         fetchLogs().then(function () {
           sendCommand("status", "초기 상태 확인");
         });
@@ -1056,23 +1075,29 @@
         fetchLogs();
       });
 
-      els.btnStart.addEventListener("click", function () { sendCommand("start", "서버 시작"); });
-      els.btnStop.addEventListener("click", function () { sendCommand("stop", "서버 중지"); });
+      els.btnServerToggle.addEventListener("click", function () {
+        if (isServerRunning) {
+          sendCommand("stop", "멀티서버 닫기");
+        } else {
+          sendCommand("start", "멀티서버 열기");
+        }
+      });
+
       els.btnRestart.addEventListener("click", function () { sendCommand("restart", "서버 재시작"); });
       els.btnStatus.addEventListener("click", function () { sendCommand("status", "상태 진단"); });
       els.btnLogs.addEventListener("click", function () { sendCommand("logs", "로그 요청"); });
-      els.btnGameTunnel.addEventListener("click", function () {
-        activeTunnelGameUrl = "";
-        sendCommand("game-on", "게임 터널 열기");
+
+      els.btnGameTunnelToggle.addEventListener("click", function () {
+        if (activeTunnelGameUrl) {
+          activeTunnelGameUrl = "";
+          applyEffectiveUrl(config.serverUrl);
+          setTunnelToggleUi(false);
+          sendCommand("game-off", "게임 터널 닫기");
+        } else {
+          sendCommand("game-on", "게임 터널 열기");
+        }
       });
-      els.btnGameTunnelOff.addEventListener("click", function () {
-        activeTunnelGameUrl = "";
-        applyEffectiveUrl(config.serverUrl);
-        sendCommand("game-off", "게임 터널 닫기");
-      });
-      els.btnRemoteTunnel.addEventListener("click", function () {
-        sendCommand("remote-on", "리모컨 터널 열기");
-      });
+
       els.copyServerBtn.addEventListener("click", function () {
         copyText(normalizeBaseUrl(activeTunnelGameUrl || config.serverUrl), "서버 주소");
       });
